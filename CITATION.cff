@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the paper and specify the version used for the Lean verification."
+title: "Determinacy on Every Ordinal and the Canonical Inner Model"
+authors:
+  - family-names: "Batzoglou"
+    given-names: "Serafim"
+    orcid: "https://orcid.org/0009-0009-1513-8452"
+repository-code: "https://github.com/SerafimBatzoglou/ordinal-determinacy"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+preferred-citation:
+  type: unpublished
+  title: "Determinacy on Every Ordinal and the Canonical Inner Model"
+  authors:
+    - family-names: "Batzoglou"
+      given-names: "Serafim"
+      orcid: "https://orcid.org/0009-0009-1513-8452"
+  year: 2026
+  notes: "All proofs and manuscript text by OpenAI Codex + GPT 6.3 Astra."
+  url: "https://github.com/SerafimBatzoglou/ordinal-determinacy"

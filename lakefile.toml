@@ -1,0 +1,18 @@
+name = "ordinal_determinacy"
+defaultTargets = ["UniversalDet", "Foundations"]
+leanOptions = { autoImplicit = false, warningAsError = true }
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "UniversalDet"
+srcDir = "lean"
+globs = ["UniversalDet.+"]
+
+[[lean_lib]]
+name = "Foundations"
+srcDir = "lean"
+globs = ["Foundations.+"]

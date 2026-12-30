@@ -1,0 +1,52 @@
+sources 310104188a1bfee363fe8f2eb9d8d6acc34f8ba07d6dfcf24e2947277b6f57d7 501
+objects 712605d34a3652dcd9f9e44c460e1009c54f6772c107451a922b10656d8339b6 501
+Lean 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9 log 2deba8df22edff8a8f0fdc395bdf1aada1c3375b2a47ae12724091b98abaf165 module UniversalDet.BoundScope targets ['UniversalDet.Bound.final', 'UniversalDet.Bound.canonical', 'UniversalDet.Bound.games', 'UniversalDet.Bound.high', 'UniversalDet.Bound.common_order', 'UniversalDet.Bound.uniform', 'UniversalDet.Bound.ordinal_pairs', 'UniversalDet.Bound.reindex', 'UniversalDet.Bound.Lottery.includes', 'UniversalDet.Construction.main', 'UniversalDet.Construction.obtain_model', 'UniversalDet.Construction.canonical_games', 'UniversalDet.Construction.canonical', 'UniversalDet.Construction.weak_companion', 'UniversalDet.Construction.Witness.weak_by_tape', 'UniversalDet.Construction.nonvacuity', 'UniversalDet.Companion.external_high', 'UniversalDet.Companion.pair_high', 'UniversalDet.Companion.subalphabet', 'UniversalDet.ClubGame.decide', 'UniversalDet.ClubGame.ordinal_subsets', 'UniversalDet.Fixed.extract', 'UniversalDet.Measure.equal', 'UniversalDet.Construction.simultaneous', 'UniversalDet.Construction.global_canonical', 'UniversalDet.Construction.with_normal', 'UniversalDet.Construction.two_universes', 'UniversalDet.Companion.same_wadge', 'UniversalDet.Companion.cofinal_tests', 'UniversalDet.Companion.comparison_high', 'UniversalDet.Companion.wadge_iff', 'UniversalDet.Companion.reduction_test', 'UniversalDet.Companion.graph_old', 'UniversalDet.Companion.strategy_old', 'UniversalDet.ClubGame.agreement', 'UniversalDet.Supremum.decide', 'UniversalDet.Omega.normal', 'UniversalDet.Omega.traceSet_od', 'UniversalDet.OrdinalDefinition.equivalence', 'UniversalDet.HOD.ultra', 'UniversalDet.HOD.every']
+vz 35d19dce264af634333b718a57ed6df92f61c40df8c35c93ab7252b19e6b3d49
+Image acb635444e1e736363865c903225e739010ad79e1db51caa17b8f6aa363124a6
+pilot.cpio fa196d5107146f0e4cb89c243c2b067d40c4975e0dc9b33902d178f81cedba30
+share/qemu 9af86352fd463ad9ec25bdd6a4b891ac6b6a7f3d46a7db3da6f23e2c09094a59
+share/doppio ad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa
+2303821 lines 9658 theorems ['Classical.choice', 'Quot.sound', 'propext'] axioms 124847168 bytes
+Control changes only the proof reference of UniversalDet.Bound.final to its type
+checking proof.ndjson 7c4438842cb160c757067c7bc8a169132ba67a0bbdb7fa07bc59a59755a11e92
+native result 0 Lean default kernel accepts the solution
+ 
+checking negative.ndjson 15806f2c7e22b56cc42bf936c000f3597134082aa0aadc7c2ad9ded2699e9dbb
+native result 1 Lean default kernel rejects the solution: while replaying declaration 'UniversalDet.Bound.final':
+(kernel) declaration type mismatch, 'UniversalDet.Bound.final' has type
+  Prop
+but it is expected to have type
+  ∀ {Ω : Cardinal},
+    UniversalDet.Construction.BerkeleyInput →
+      UniversalDet.Construction.SolovayInput →
+        UniversalDet.NeemanAtExtendibles →
+          UniversalDet.Vopenka Ω →
+            Exists fun D =>
+              Exists fun K =>
+                Exists fun W =>
+                  And (UniversalDet.Construction.Global D K W)
+                    (And (UniversalDet.Bound.Uniform D W)
+                      (And (U 
+GUEST READY
+Linux (none) 6.18.60-0-virt #1-Alpine SMP PREEMPT_DYNAMIC 2026-11-01 07:52:36 aarch64 Linux
+ad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa  /proofs/doppio
+9af86352fd463ad9ec25bdd6a4b891ac6b6a7f3d46a7db3da6f23e2c09094a59  /proofs/qemu
+15806f2c7e22b56cc42bf936c000f3597134082aa0aadc7c2ad9ded2699e9dbb  /proofs/negative.ndjson
+verdict 1
+TRIAL /proofs/negative.ndjson 1 1 0.51 3.11
+verdict 1
+TRIAL /proofs/negative.ndjson 2 1 3.11 4.42
+verdict 1
+TRIAL /proofs/negative.ndjson 3 1 4.42 5.70
+7c4438842cb160c757067c7bc8a169132ba67a0bbdb7fa07bc59a59755a11e92  /proofs/proof.ndjson
+verdict 0
+TRIAL /proofs/proof.ndjson 1 0 6.08 7.41
+verdict 0
+TRIAL /proofs/proof.ndjson 2 0 7.41 8.72
+verdict 0
+TRIAL /proofs/proof.ndjson 3 0 8.72 10.02
+GUEST COMPLETE
+
+sources 310104188a1bfee363fe8f2eb9d8d6acc34f8ba07d6dfcf24e2947277b6f57d7 501
+objects 712605d34a3652dcd9f9e44c460e1009c54f6772c107451a922b10656d8339b6 501
+Secondary check passed for ['UniversalDet.Bound.final', 'UniversalDet.Bound.canonical', 'UniversalDet.Bound.games', 'UniversalDet.Bound.high', 'UniversalDet.Bound.common_order', 'UniversalDet.Bound.uniform', 'UniversalDet.Bound.ordinal_pairs', 'UniversalDet.Bound.reindex', 'UniversalDet.Bound.Lottery.includes', 'UniversalDet.Construction.main', 'UniversalDet.Construction.obtain_model', 'UniversalDet.Construction.canonical_games', 'UniversalDet.Construction.canonical', 'UniversalDet.Construction.weak_companion', 'UniversalDet.Construction.Witness.weak_by_tape', 'UniversalDet.Construction.nonvacuity', 'UniversalDet.Companion.external_high', 'UniversalDet.Companion.pair_high', 'UniversalDet.Companion.subalphabet', 'UniversalDet.ClubGame.decide', 'UniversalDet.ClubGame.ordinal_subsets', 'UniversalDet.Fixed.extract', 'UniversalDet.Measure.equal', 'UniversalDet.Construction.simultaneous', 'UniversalDet.Construction.global_canonical', 'UniversalDet.Construction.with_normal', 'UniversalDet.Construction.two_universes', 'UniversalDet.Companion.same_wadge', 'UniversalDet.Companion.cofinal_tests', 'UniversalDet.Companion.comparison_high', 'UniversalDet.Companion.wadge_iff', 'UniversalDet.Companion.reduction_test', 'UniversalDet.Companion.graph_old', 'UniversalDet.Companion.strategy_old', 'UniversalDet.ClubGame.agreement', 'UniversalDet.Supremum.decide', 'UniversalDet.Omega.normal', 'UniversalDet.Omega.traceSet_od', 'UniversalDet.OrdinalDefinition.equivalence', 'UniversalDet.HOD.ultra', 'UniversalDet.HOD.every']
