@@ -60,12 +60,13 @@ theorem column_lists (m : ModelsZF M) (hd : δ.toZFSet ∈ M) (lo : α ≤ β) (
   obtain ⟨i,hi',_,_,rfl,h⟩ := (mem_sep.mp k).2
   exact ⟨i,hi',(read_column v bv).mpr ⟨hi',hy,p,hp,h⟩⟩
 
-theorem count_old (m : ModelsZFC M) (large : ExtendibleIn M δ)
+theorem count_old (m : ModelsZFC M) (large : ExtendibleIn M δ ∨ SupercompactIn M δ)
     (lt : α < δ) (v : ModelsZF V) (sub : M ⊆ V) (gen : RevGen V (band α δ) G)
     (hx : X ∈ M) (small : X.rank < δ) :
     Lists (extension V G) omegaZ X := by
-  obtain ⟨β,l,f,hf,fn,c⟩ := Bounds.small_rank m large small
-  have hd := sub large.2.1.1
+  obtain ⟨β,l,f,hf,fn,c⟩ := large.elim
+    (fun h => Bounds.small_rank m h small) (fun h => Magidor.small_rank m h small)
+  have hd := sub (cardinal_of_either large).2.1
   have a := revBase v (band_mem v hd (low v hd lt))
   have w := a.zf gen
   have inside : M ⊆ extension V G := fun _ h => a.ground gen (sub h)
@@ -77,12 +78,12 @@ theorem count_old (m : ModelsZFC M) (large : ExtendibleIn M δ)
     (show X ⊆ rankIn M X.rank from fun _ h => rankIn_iff.mpr ⟨m.1.trans _ hx h,rank_lt_of_mem h⟩)
   exact u.chain r w w.omega_mem (a.ground gen (low v hd l')) (inside hx)
 
-theorem earlier_small (large : ExtendibleIn M δ) (m : ModelsZF M)
+theorem earlier_small (large : ExtendibleIn M δ ∨ SupercompactIn M δ) (m : ModelsZF M)
     (lt : α < δ) : (levy α).rank < δ := by
-  have lim := large.2.1.limit m large.1.le
+  have lim := (cardinal_of_either large).2.limit m (cardinal_of_either large).1.le
   have k := (Ordinal.rank_toZFSet α).trans_lt lt
   have r := rank_prod_lt lim (rank_prod_lt lim
-    ((Ordinal.rank_toZFSet _).trans_lt large.1) k) k
+    ((Ordinal.rank_toZFSet _).trans_lt (cardinal_of_either large).1) k) k
   exact (rank_mono (show levy α ⊆ (ambient α.toZFSet).powerset from sep_subset)).trans_lt
     ((rank_powerset _).trans_lt (lim.succ_lt r))
 

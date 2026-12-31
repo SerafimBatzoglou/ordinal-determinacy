@@ -40,12 +40,12 @@ theorem outputs_mem (m : ModelsZF M) (hi : I ∈ M) (hp : P ∈ M) (hg : G ∈ M
   exact c.sep m hp ![I,prod I P,G,T] (by
     intro j; fin_cases j; exact hi; exact m.product hi hp; exact hg; exact ht)
 
-theorem local_range (m : ModelsZF M) (large : ExtendibleIn M δ)
+theorem local_range (m : ModelsZF M) (large : ExtendibleIn M δ ∨ SupercompactIn M δ)
     (gen : LevyGeneric M δ G) (hi : I ∈ M) (low : I.rank < δ) (hp : P ∈ M)
     (hf : f ∈ extension M G) (unique : UniqueValues f)
     (sub : g ⊆ P) (range' : ∀ x ∈ P, x ∈ g ↔ ∃ i ∈ I, pair i x ∈ f) :
     ∃ α < δ, Ordinal.omega0 < α ∧ g ∈ extension M (G ∩ levy α) := by
-  have hd := large.2.1.1
+  have hd := (cardinal_of_either large).2.1
   have b := levy_order m hd
   obtain ⟨T,ht,read,mono⟩ := positive_table b gen hf (m.product hi hp)
   let B := available I P (levy δ) T
@@ -85,13 +85,13 @@ theorem local_range (m : ModelsZF M) (large : ExtendibleIn M δ)
   exact outputs_mem (a.zf init) (a.ground init hi) (a.ground init hp)
     (a.generic_mem init) (a.ground init ht)
 
-theorem local_small (m : ModelsZF M) (large : ExtendibleIn M δ)
+theorem local_small (m : ModelsZF M) (large : ExtendibleIn M δ ∨ SupercompactIn M δ)
     (gen : LevyGeneric M δ G) (hp : P ∈ M) (sub : g ⊆ P) (hg : g ∈ extension M G)
     (small : HereditarilySmall (extension M G) δ g) :
     ∃ α < δ, Ordinal.omega0 < α ∧ g ∈ extension M (G ∩ levy α) := by
   obtain ⟨_,_,_,inc,β,lt,f,hf,fn,surj⟩ := small
-  have b := levy_order m large.2.1.1
-  have hi := m.trans _ large.2.1.1 (Ordinal.toZFSet_mem_toZFSet_iff.mpr lt)
+  have b := levy_order m (cardinal_of_either large).2.1
+  have hi := m.trans _ (cardinal_of_either large).2.1 (Ordinal.toZFSet_mem_toZFSet_iff.mpr lt)
   have w := b.zf gen
   have h := w.intersection hf (w.product (b.ground gen hi) hg)
   apply local_range m large gen hi ((Ordinal.rank_toZFSet _).trans_lt lt) hp h _ sub

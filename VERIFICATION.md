@@ -1,42 +1,34 @@
-# What the Lean development proves
+# Scope of the Lean verification
 
-Start at [Foundations/Solovay.lean](lean/Foundations/Solovay.lean). The last theorem in that file is the principal implication. Names below omit the common prefix `UniversalDet`.
+[Section 22 of the paper](paper/determinacy.pdf#page=75) explains the transitive-set interpretation, differences between the written and formal proofs and the limits of the checks. The mathematical attribution of the relative ordinal comparison theorem is to Gabriel Goldberg.
 
-```lean
-theorem main_of_berkeley_neeman (b : Construction.BerkeleyInput)
-    (n : NeemanAtExtendibles) : MainStatement :=
-  Construction.main b solovay n
-```
+## Statements
 
-## A single witness
-
-Read [Statement.lean](lean/UniversalDet/Statement.lean) from `MainStatement` back to `worldGames`. For every Vopěnka cardinal the conclusion supplies a transitive set $W$ satisfying ZFC, with internally unbounded extendibles. In that same $W$, for every nonzero ordinal $λ$ and every payoff on $λ$ ordinal definable over $W$, some player has a strategy in $W$ winning against all plays in $W$. All finite tuples of ordinal parameters in $W$ are allowed. There is no requirement that a winning strategy be definable.
-
-External countability follows from the construction. It is absent from the predicate `FinalWorld`. The set witness in this statement is distinct from a model of the original height in an outer forcing extension. This is a semantic existence theorem. The inference to relative consistency is mathematical prose.
-
-## Which premises remain?
-
-1. [Construction.BerkeleyInput](lean/UniversalDet/FinalModel.lean) asks for one assignment of expanded models $N$ and one pair of formulas $L$. They must work uniformly in **all** countable transitive ZFC worlds with unbounded extendibles. [Successor.Literature](lean/UniversalDet/SuccessorInput.lean) groups the model, tower, comparison and approximation conditions. These include stationary tower facts as well as results about the canonical model. See [SuccessorLedger.lean](lean/UniversalDet/SuccessorLedger.lean) and the paper, §§3, 8 and 13–14.
-2. [NeemanAtExtendibles](lean/UniversalDet/Neeman.lean) quantifies over **every** transitive ZFC world and every internal extendible $ν$. For each allowed alphabet, witness ordinal, tree and extension collapsing $ν$ itself, it states the ground/extension alternatives in both player orientations. [Reversal.lean](lean/Foundations/Reversal.lean) derives the second from the first by inserting a dummy move. The first is still external. See [Neeman, Corollaries 6.7 and 6.10](https://math.ucla.edu/~ineeman/detLR.pdf#page=54).
-
-[Construction.main](lean/UniversalDet/FinalModel.lean) also takes `Construction.SolovayInput`. The term `solovay` in the display proves it. This concerns absorption for the collapse **below** an extendible in a countable transitive ground. Compare [Sakai and Tanno, Fact 5](https://doi.org/10.60866/CAM.289). It is a different collapse from the one in the second premise.
-
-## Three further targets
-
-The exact declarations are in [BoundScope.lean](lean/UniversalDet/BoundScope.lean). [AfterSolovay.lean](lean/Foundations/AfterSolovay.lean) supplies the absorption proof to the construction and identification targets.
-
-| Declaration | Meaning and scope |
+| Declaration | Scope |
 | --- | --- |
-| `Bound.final` | Given the construction inputs and a Vopěnka cardinal, the same witnesses $D,K,W$ realize the joint conclusions. These include referee instructions in $D$, ordinary strategies in $W$, tree pairs uniform up to each forcing bound, and the HOD ultrafilter conclusion. |
-| `Bound.canonical` | Fix $N,L$ in advance and use their literature assumptions. Identification of $D$ with the carrier of $N^W$ additionally uses [ClubGame.Detection](lean/UniversalDet/ClubCriterion.lean) and [Measure.Literature](lean/UniversalDet/MeasureInput.lean) for this same $N$. Instantiating the predicates with the published mathematical definitions is an external step. |
-| `Bound.games` | Over a **countable transitive** ZFC ground $M$, assume [Search.Code.Small.Canonical](lean/UniversalDet/SearchBerkeley.lean), [Companion.PaperHigh and Companion.Disjunctions](lean/UniversalDet/CompanionGames.lean). One obtains bounded tree pairs, ordinary winners in $M$ for games belonging to $N^M$, continuous comparisons and local tests. The game alternatives here are required cofinally often. |
+| [VerificationMaster.result](lean/VerificationMaster/Result.lean) | One premise, `Standard.StructureVopenka Ω`. One tuple of witnesses and one restoration for all five clauses of the main theorem, including the identification of the actual canonical model. |
+| [GoldIntegration.negative](lean/GoldIntegration/Comparison.lean) | In the indicated transitive ZF model with AD, two measures on a single surjective image of Cantor space have no internal comparison. |
+| [VerificationMaster.Goldberg.ordinal_ua](lean/Goldberg/AllOrdinals.lean) | For a transitive ZFC model and its relative inner model $L(\mathbb R)$ satisfying integer determinacy, comparison holds for all ordinal domains of the inner model. The two domains may differ. |
+| [VerificationMaster.Goldberg.commonreal](lean/Goldberg/CommonReal.lean) | The relative model has both ordinal comparison and the obstruction on a real image. |
+| [GoldIntegration.paper](lean/GoldIntegration/Paper.lean) | The joint theorem and Corollary 5.4. The relative models in the second conjunct have their own quantifiers. |
 
-The [Berkeley Inner Model Theory Group manuscript](https://math.berkeley.edu/~goldberg/Papers/CanonicalModel.pdf) cited in the paper is the version dated 28 December 2026, especially §§2–3. The linked document may change. The SHA-256 of the version consulted is `17fd4321ed9e91a99fad8a692cd6fb0c8f9fd7fa44a46cde23b69def5b3a2a57`. Section 14 of the paper gives the source for each use, including the stationary tower inputs.
+See the [printed Lean types](verification/types.txt), [declaration index](verification/endpoints.tsv), [direct type checks](checks/integration/CheckDirect.lean) and [proof dependency tests](checks/integration/ProofRoutes.lean). The proofs do not establish the existence of a Vopěnka cardinal or formalize the syntactic consistency inference. The correspondence of the formal definitions to the paper is a matter for mathematical review.
 
-## How far the checks go
+## What the records show
 
-The checks traverse declaration dependencies and record three axiom constants, `propext`, `Classical.choice` and `Quot.sound`. Hypotheses passed as arguments never show up on that list. Evaluating those hypotheses and their correspondence to the literature requires separate mathematical review.
+The core replay rebuilt 2,005 production modules and 22 audit modules. The extension added 335 Goldberg proof modules, three specialist checks, two integration modules and four checks. The two stages have separate replay kits. The compiler used Lean 4.36.0 with implicit variables disabled and warnings promoted to errors.
 
-The examples, countable parameters, variable legal moves, strict inclusions, Corollary 11.3, Proposition 11.4, high homogeneity and the proper-class specialization of the tree theorem are prose arguments. Use §13 of the paper for the correspondence between results and declarations. Earlier section numbers in source comments can differ from the paper.
+| Selected export | Named roots | Declarations reached through types and bodies | Export records |
+| --- | ---: | ---: | ---: |
+| [Joint theorem](evidence/clean-logs/original/acceptance.json) | 1 | 25,779 | 26,441 |
+| [Ordinal comparison](evidence/clean-logs/positive/acceptance.json) | 1 | 14,974 | 15,343 |
+| [Combined theorem](evidence/clean-logs/paper/acceptance.json) | 1 | 29,655 | 30,377 |
+| [Combined audit selection](evidence/clean-logs/aggregate/acceptance.json) | 1,515 | 29,839 | 30,561 |
 
-[Reproduction instructions](BUILDING.md) explain how to run Lean and how to inspect the recorded secondary checks.
+The counts overlap. The [nine export cases](verification/cases.tsv) include proofs and deliberate corruptions. Lean, offline Doppio and Nanoda each accepted the proof and rejected the corruption in every case. Doppio ran each verdict three times. The [declaration comparison](evidence/clean-logs/paper/report.txt) checked normalized statements and bodies against the live environment. Separate tests rejected [well-typed changes to the intended theorem](evidence/clean-logs/paper/substitutions.json) and duplicate selections.
+
+The uncached dependency walks permit only `propext`, `Classical.choice` and `Quot.sound`. Stored axiom summaries omitted dependencies on 118 declarations in the combined selection, affecting four requested roots. The explicit walks and export checks agreed. See the [recorded differences](evidence/clean-logs/aggregate/live/differences.tsv) and [per-root results](evidence/clean-logs/aggregate/live/roots.tsv). Choice in Lean's metatheory does not supply a choice principle to the inner model.
+
+## Reproducing the checks
+
+The [build guide](BUILDING.md) separates the fast file check, the manuscript build and the full proof replay. The original verifier inputs are preserved byte for byte, including historical build documentation. The source files in this repository correspond to the proof modules inside those archives. The current manuscript and verification scope are given here and in [the public PDF](paper/determinacy.pdf).

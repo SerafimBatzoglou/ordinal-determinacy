@@ -1,5 +1,5 @@
 name = "ordinal_determinacy"
-defaultTargets = ["UniversalDet", "Foundations"]
+defaultTargets = ["OrdinalDeterminacy"]
 leanOptions = { autoImplicit = false, warningAsError = true }
 
 [[require]]
@@ -8,11 +8,37 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
-name = "UniversalDet"
+name = "OrdinalDeterminacy"
 srcDir = "lean"
-globs = ["UniversalDet.+"]
-
-[[lean_lib]]
-name = "Foundations"
-srcDir = "lean"
-globs = ["Foundations.+"]
+globs = ["GoldIntegration.Paper"]
+roots = [
+  "Boundary", "Bridge", "Category", "Certificate", "Coding",
+  "CommonBase", "Comparison", "Cone", "Cover", "CutRanks",
+  "Cutoffs", "Descent", "Exclusion", "Expanded", "ExteriorHigh",
+  "Foundations", "GoldIntegration", "Goldberg", "Integration", "Intrinsic",
+  "Literature", "MLAction", "MLAssign", "MLAudit", "MLBits",
+  "MLBlocks", "MLBranch", "MLCanonical", "MLCapture", "MLChain",
+  "MLCohen", "MLConclusion", "MLDense", "MLDetect", "MLDiagonal",
+  "MLEnter", "MLFamily", "MLFlip", "MLGeneric", "MLGround",
+  "MLLevels", "MLLift", "MLLink", "MLMain", "MLNearby",
+  "MLNormals", "MLPattern", "MLPlan", "MLPrefix", "MLQuotient",
+  "MLRanks", "MLRecover", "MLReflect", "MLRelift", "MLResidual",
+  "MLRow", "MLSeries", "MLStage", "MLStrands", "MLSync",
+  "MLSystem", "MLTail", "MLTests", "MLTrace", "MLTree",
+  "MLTri", "MLVerdicts", "Miller", "RealTest", "Relative",
+  "Revised", "Sample", "SelectionBase", "SieveBase", "SieveBounds",
+  "SieveCanon", "SieveExterior", "SieveGame", "SieveInventory", "SieveMartin",
+  "SieveMeasure", "SmallRange", "Standard", "Strengthening", "SupportBase",
+  "SuslinSelect", "Transfer", "TransportArithmetic", "TransportBare", "TransportBinary",
+  "TransportCalc", "TransportCardinal", "TransportCompare", "TransportCompiled", "TransportConstruct",
+  "TransportCriterion", "TransportDegrees", "TransportDetermination", "TransportExecute", "TransportExterior",
+  "TransportFibers", "TransportFormula", "TransportGraph", "TransportHierarchy", "TransportHigh",
+  "TransportIso", "TransportIter", "TransportLabels", "TransportLarge", "TransportMachine",
+  "TransportMartin", "TransportMeasurable", "TransportMeasure", "TransportOrders", "TransportOrdinary",
+  "TransportPair", "TransportParameters", "TransportPatterns", "TransportPlay", "TransportPredicates",
+  "TransportProjection", "TransportQuasi", "TransportRanks", "TransportRecursion", "TransportRecursive",
+  "TransportReduction", "TransportReferee", "TransportRegisters", "TransportReverse", "TransportSame",
+  "TransportSample", "TransportSearch", "TransportSpace", "TransportSums", "TransportSyntax",
+  "TransportTower", "TransportTree", "TransportVopenka", "TransportWitness", "TransportWords",
+  "TransportZF", "Unified", "UniversalDet", "Verification", "VerificationMaster",
+]

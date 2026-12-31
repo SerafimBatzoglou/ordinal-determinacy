@@ -11,8 +11,8 @@ noncomputable section
 open ZFSet Search.Code Search.Code.Collapse Forcing Iteration
 variable {M : Z} {δ : Ord}
 
-theorem solovay_at (m : ModelsZFC M) (cnt : (M : Set Z).Countable)
-    (large : ExtendibleIn M δ) : SolovayAt M δ := by
+theorem solovay_either (m : ModelsZFC M) (cnt : (M : Set Z).Countable)
+    (large : ExtendibleIn M δ ∨ SupercompactIn M δ) : SolovayAt M δ := by
   intro H full g hg small P R o gen
   obtain ⟨_,G,k,_,ev⟩ := full
   have hG : LevyGeneric M δ G := reverse_generic (fun _ => levy_mem) k
@@ -23,12 +23,20 @@ theorem solovay_at (m : ModelsZFC M) (cnt : (M : Set Z).Countable)
     prepare_local m cnt large hG lt big o gen early
   have b : Base M P R := ⟨m.1,o⟩
   have v := b.zf gen
-  have hd := b.ground gen large.2.1.1
+  have hd := b.ground gen (cardinal_of_either large).2.1
   have hb := Limit.Packing.low v hd bd
   have t := revBase v (band_mem v hd hb)
   obtain ⟨L,l,e⟩ := change_order (t.zf kg) (t.ground kg ha) (t.ground kg (levy_in v hb))
     (count.adjust (fun _ k => k) sub) count free atom ⟨_,(Collapse.top _).1⟩ j
   exact finish v hd bd kg l (same.trans e)
+
+theorem solovay_at (m : ModelsZFC M) (cnt : (M : Set Z).Countable)
+    (large : ExtendibleIn M δ) : SolovayAt M δ :=
+  solovay_either m cnt (.inl large)
+
+theorem solovay_supercompact (m : ModelsZFC M) (cnt : (M : Set Z).Countable)
+    (large : SupercompactIn M δ) : SolovayAt M δ :=
+  solovay_either m cnt (.inr large)
 
 /-- Exactly the declaration required by the frozen verification. -/
 theorem solovay : Construction.SolovayInput :=

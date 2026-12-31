@@ -32,7 +32,7 @@ theorem exchange (m : ModelsZF M) (ha : A ∈ M) (hb : B ∈ M)
 /-- The untouched generic K is over M[g]. The two small orders are in
 M[g][K], and forcing there with the suborder gives the original H. -/
 theorem prepare_local (m : ModelsZFC M) (cnt : (M : Set Z).Countable)
-    (large : ExtendibleIn M δ) (hG : LevyGeneric M δ G)
+    (large : ExtendibleIn M δ ∨ SupercompactIn M δ) (hG : LevyGeneric M δ G)
     (lt : α < δ) (big : Ordinal.omega0 < α)
     (o : GroundOrder M P R) (gen : Generic M P R g) (inA : g ∈ extension M (G ∩ levy α)) :
     ∃ β < δ, ∃ K, RevGen (extension M g) (band β δ) K ∧
@@ -41,8 +41,8 @@ theorem prepare_local (m : ModelsZFC M) (cnt : (M : Set Z).Countable)
         ∃ J, RevGen (extension (extension M g) K) A J ∧ extension M G = extension (extension (extension M g) K) J := by
   let β := Order.succ α
   have ab : α < β := Order.lt_succ _
-  have bd : β < δ := (large.2.1.limit m.1 large.1.le).succ_lt lt
-  have hd := large.2.1.1
+  have bd : β < δ := ((cardinal_of_either large).2.limit m.1 (cardinal_of_either large).1.le).succ_lt lt
+  have hd := (cardinal_of_either large).2.1
   have ha := levy_in m.1 (low m.1 hd lt)
   have hb := low m.1 hd bd
   have hq := levy_in m.1 hb
@@ -84,7 +84,7 @@ theorem prepare (m : ModelsZFC M) (cnt : (M : Set Z).Countable)
       ∃ A ∈ extension M g, A ⊆ levy β ∧ Atomless A ∧
         ∃ J, RevGen (extension (extension M g) K) A J ∧ H = extension (extension (extension M g) K) J := by
   obtain ⟨G,hG,rfl,α,lt,big,_,inA⟩ := local_filter m.1 large full inside o small gen
-  exact prepare_local m cnt large hG lt big o gen inA
+  exact prepare_local m cnt (.inl large) hG lt big o gen inA
 
 /-- Replacing the small final factor with the initial collapse gives
 the exact FullCollapse predicate, with the same final universe. -/

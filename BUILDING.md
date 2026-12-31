@@ -1,48 +1,59 @@
-# Reproducing the results
+# Building the paper and checking the proofs
 
-Run the commands below from the repository root. The Python scripts use the standard library and require Python 3.9 or later. The proof checks and the PDF build are independent.
+Use a clean checkout of tag `v2.0.0`. Run commands from its root in a POSIX shell. The paper build and the Lean checks are independent.
 
-## Inspect the saved record
+## Check the release files
 
-```sh
-python3 -B check_evidence.py
-```
-
-This works offline. It verifies the [file inventory](SOURCES.sha256) and matches the 527 Lean files, by module name and SHA-256, to the [recorded runs](evidence). It checks the links between the build and secondary logs, including target lists, positive trials and negative controls. Run `python3 -B verify.py --inventory` for just the inventory and import graph.
-
-| Run | Audit source | Files in run | Exported targets |
-| --- | --- | ---: | ---: |
-| Construction and bounds | [AuditBound](checks/core/tests/AuditBound.lean) | 501 | 41 |
-| Collapse absorption | [AuditSolovay](checks/supplement/Tests/AuditSolovay.lean) | 22 | 10 |
-| Player reversal | [AuditReversal](checks/supplement/Tests/AuditReversal.lean) | 5 | 10 |
-
-The supplementary audits share [Traversal.lean](checks/supplement/Tests/Traversal.lean) and use the same 500 core library modules. The three rows therefore cover 527 distinct files. The source and object ledgers preserve the original module-relative paths. The object hashes identify that run and may differ between builds. The historical Lake manifest fingerprint in the log predates packaging this repository under its own name. The dependency revisions are preserved in [lake-manifest.json](lake-manifest.json).
-
-The secondary transcripts record checks by the Lean kernel and Doppio on exported declarations and deliberately corrupted controls. The script checks the **record** of those runs. The exports, virtual machine, and checker binaries are not bundled. File hashes can detect changes against a trusted copy of the inventory. They do not authenticate the original computations or validate the exporter.
-
-## Compile and replay the proofs
-
-Use [Elan](https://github.com/leanprover/elan) and Git. The repository selects [Lean 4.36.0](lean-toolchain) and pins [mathlib](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) and its dependencies. With network access for the toolchain and upstream packages, run
+With Python 3.11 or later and only the standard library, run
 
 ```sh
-lake exe cache get
-python3 -B verify.py -j 2
+python3 -B verify.py
 ```
 
-If the pinned packages are already checked out and built together, the second command can instead use `--packages /path/to/.lake/packages`. That directory should contain `mathlib` and the other eight upstream checkouts. The script checks the Lean revision, each package's Git revision and tracked working tree. It uses the upstream build products in place. Those products and the local toolchain are trusted inputs.
-
-Each run creates a new directory under `.verification/` and prints its location. The script compiles all project modules with warnings as errors, then runs `leanchecker --fresh --verbose` separately on each audit. It compares the project object hashes before and after replay. The two audit namespaces, `tests` and `Tests`, have separate import roots so the build also works on case-insensitive filesystems. Use `-j 1` to reduce memory use. Each compiler process has two Lean threads.
-
-The final success line is `All three Lean audits and fresh kernel replays passed.` Inspect the build directory for per-module transcripts. For an ordinary library build, `lake build` includes the two libraries and skips these audit entry points.
-
-See [the theorem guide](VERIFICATION.md) for the premises of the verified implications.
+This checks [the release manifest](SOURCES.sha256), the two replay archives and the recorded logs. It compares all 2,342 production files and 30 separate Lean checks to the archived inputs. It also validates the recorded Lean, Doppio and Nanoda results for nine pairs of proofs and corrupted controls. A fresh kernel replay requires the tools and steps below.
 
 ## Build the paper
 
-Use a TeX Live installation with pdfLaTeX, NewTX and the packages listed at the beginning of [main.tex](paper/main.tex). The bibliography is included in the source. No shell escape or bibliography processor is needed.
+Use pdfLaTeX with the packages listed in [main.tex](paper/main.tex), including `newtxtext` and `newtxmath`. A full TeX Live installation provides these.
 
 ```sh
 sh paper/build.sh
 ```
 
-The script runs four passes, checks the final log and writes `paper/build/main.pdf`. The [distributed PDF](paper/determinacy.pdf) is separate. Different TeX distributions and font versions can change pagination or PDF bytes.
+The script runs four passes, checks the final log and writes [paper/determinacy.pdf](paper/determinacy.pdf). It leaves intermediate files in `paper/build/`. A different TeX installation can produce different PDF bytes. Run the release file check before rebuilding in place.
+
+## Extract the replay kits
+
+The archives preserve the original verification inputs byte for byte. This includes historical working titles, prepublication wording and earlier verification notes. For the released text, licensing and final scope see the [paper](paper/determinacy.pdf), [license](LICENSE.md) and [verification guide](VERIFICATION.md).
+
+| Input | SHA-256 |
+| --- | --- |
+| [Core](verification/core.tar.gz) | `ba75643f96a709d88d08e6917b955b1c4ae789a6ca6e500b675fea6c6360f3ef` |
+| [Goldberg and integration](verification/goldberg-full.tar.gz) | `fd609d50bd23beb43c667c243f368baf5334e0bf2450f0fed4b2fd7e7a5f5f6d` |
+
+Use new directories, absolute paths without colons and Python with assertions enabled. The following steps only require Python.
+
+```sh
+python3 -B verify.py --unpack .verification/v2
+P="$PWD/.verification/v2/core"
+F="$PWD/.verification/v2/full"
+OUT="$PWD/.verification/base-run"
+RUN="$PWD/.verification/full-run"
+python3 -B "$P/verify.py" files
+python3 -B "$F/verify_full.py" files
+```
+
+## Rebuild from source and replay
+
+Follow the [dependency guide](verification/DEPENDENCIES.md) to set `LEAN` to the Lean 4.36.0 installation, `PKGS` to the built packages directory, `VM` to the prepared Doppio guest directory and `CHECKER` to the Nanoda executable. The tested configuration uses Apple silicon, macOS and local virtualization. The verifiers check exact toolchain, dependency and checker identities. The repository omits these external binaries. Allow tens of gigabytes for dependencies and temporary data.
+
+```sh
+python3 -B "$P/verify.py" extract --out "$OUT"
+python3 -B "$P/verify.py" build --out "$OUT" --toolchain "$LEAN" --packages "$PKGS" --jobs 2
+python3 -B "$P/verify.py" check --out "$OUT" --toolchain "$LEAN" --packages "$PKGS" \
+    --guest "$VM" --nanoda "$CHECKER" --label audited
+python3 -B "$F/verify_full.py" --core "$P" --out "$OUT" --toolchain "$LEAN" --packages "$PKGS" \
+    --guest "$VM" --nanoda "$CHECKER" --run "$RUN"
+```
+
+The core check replays 19 proof and corruption pairs. The final command builds the extension and checks nine pairs including the joint theorem, the relative comparison and their combination. Look for the final success reports and compare `$RUN/evidence` with the [recorded results](evidence/clean-logs/). To retain regenerated proof streams, pass `--keep` to the respective check commands. Use fresh output directories for interrupted builds.

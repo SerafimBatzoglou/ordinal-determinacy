@@ -67,7 +67,7 @@ theorem local_table (m : ModelsZF M) (large : ExtendibleIn M δ)
   let T := table M (levy δ) (reverse (levy δ)) ∅ τ X
   have ht : T ∈ M := table_mem b m.empty hn hx
   have hD := decisions_mem m hx b.order.conditions ht
-  obtain ⟨α,lt,w,lim,dense⟩ := cut_dense m large hx small hD (decisions_dense _ _ _)
+  obtain ⟨α,lt,w,lim,dense⟩ := cut_dense m (.inl large) hx small hD (decisions_dense _ _ _)
   have ha := m.trans _ hd (Ordinal.toZFSet_mem_toZFSet_iff.mpr lt)
   refine ⟨α,lt,w,lim,T,ht,?_⟩
   intro G gen

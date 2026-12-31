@@ -1,4 +1,4 @@
-import Foundations.Reflection
+import Foundations.MagidorBounds
 import UniversalDet.Projection
 import UniversalDet.SearchHomogeneity
 
@@ -62,14 +62,21 @@ theorem restrict_rank (hp : p ∈ levy δ) (l : p.rank < α) : p ∈ levy α := 
   exact ⟨n,hn,_,Ordinal.toZFSet_mem_toZFSet_iff.mpr
     ((Ordinal.rank_toZFSet i).symm.trans_lt (mem_vonNeumann.mp blow)),y,hy,rfl⟩
 
-theorem cut_dense (m : ModelsZF M) (large : ExtendibleIn M δ)
+theorem cardinal_of_either (large : ExtendibleIn M δ ∨ SupercompactIn M δ) :
+    Ordinal.omega0 < δ ∧ CardinalIn M δ :=
+  large.elim (fun h => ⟨h.1,h.2.1⟩) (fun h => ⟨h.1,h.2.1⟩)
+
+theorem cut_dense (m : ModelsZF M) (large : ExtendibleIn M δ ∨ SupercompactIn M δ)
     (hx : X ∈ M) (small : X.rank < δ) (hd : D ∈ M)
     (dense : ∀ x ∈ X, ∀ p ∈ levy δ, ∃ q ∈ levy δ, p ⊆ q ∧ pair x q ∈ D) :
     ∃ α < δ, Ordinal.omega0 < α ∧ IsSuccLimit α ∧
       ∀ x ∈ X, ∀ p ∈ levy α, ∃ q ∈ levy α, p ⊆ q ∧ pair x q ∈ D := by
-  have hq := levy_in m large.2.1.1
-  obtain ⟨α,hα,w,lim,rows⟩ := reflect_dense m large hx small hq
-    (levy_rank (large.2.1.limit m large.1.le) large.1) hd dense
+  have hq := levy_in m (cardinal_of_either large).2.1
+  have card := cardinal_of_either large
+  have bound := levy_rank (card.2.limit m card.1.le) card.1
+  obtain ⟨α,hα,w,lim,rows⟩ := large.elim
+    (fun h => reflect_dense m h hx small hq bound hd dense)
+    (fun h => Magidor.dense m h hx small hq bound hd dense)
   refine ⟨α,hα,w,lim,?_⟩
   intro x hx' p hp
   have h := levy_mono hα.le hp

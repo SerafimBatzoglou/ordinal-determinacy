@@ -1,23 +1,23 @@
-# Determinacy on Every Ordinal and the Canonical Inner Model
+# Determinacy on Every Ordinal and the Ultrapower Axiom
 
-[Serafim Batzoglou](https://orcid.org/0009-0009-1513-8452) · 29 December 2026
+[Serafim Batzoglou](https://orcid.org/0009-0009-1513-8452) · 30 December 2026 · Version 2 · 81 pages
 
-**[Read the paper](paper/determinacy.pdf)** · [LaTeX](paper/main.tex) · [What Lean proves](VERIFICATION.md) · [Reproduce the checks](BUILDING.md)
+**[Read the paper](paper/determinacy.pdf)** · [LaTeX source](paper/main.tex) · [Lean theorem](lean/GoldIntegration/Paper.lean) · [Verification guide](VERIFICATION.md) · [Build and replay](BUILDING.md)
 
-Choice supplies games in which neither player has a winning strategy. Can we specify such a game using only ordinals as parameters? What if a single move can be any ordinal below a bound larger than the continuum?
+Two universes can agree on every possible play of an infinite game and disagree about how measures compare. Assuming a Vopěnka cardinal, we construct a countable transitive model $W$ of ZFC and study the [Berkeley Inner Model Theory Group’s canonical model](https://math.berkeley.edu/~goldberg/Papers/CanonicalModel.pdf) $D=N^W$. Both models have unboundedly many extendible cardinals. They share all countable sequences of ordinals.
 
-The paper constructs, from a Vopěnka cardinal, **one countable transitive model** $W$ of ZFC with internally unbounded extendible cardinals. In $W$, for every nonzero ordinal $λ$ and every ordinal-definable payoff $A ⊆ λ^ω$, one player has a winning strategy for the length-$ω$ game on $λ$. The definability requirement concerns the payoff. A winning strategy may have no ordinal definition.
+* In $W$, every length-$\omega$ game on a nonzero ordinal is determined if its payoff is definable from ordinals and a countable sequence of ordinals. In $D$, Taranovsky’s axiom allows the winning player to call on a referee who makes arbitrary legal choices.
+* The Ultrapower Axiom on ordinals holds in $D$ and fails in $W$. Over ZF with dependent choice, the positive implication follows from Taranovsky’s axiom alone. The restriction to ordinal domains matters.
+* For each measurable $\kappa$ of $W$, every normal measure there has a normal trace in $D$. At least $2^\kappa$ pairwise incomparable normal measures in $W$ share its trace and its Mitchell rank.
 
-A second result distinguishes two places where a strategy might live. Write $N^W$ for the [Berkeley Inner Model Theory Group’s canonical model](https://math.berkeley.edu/~goldberg/Papers/CanonicalModel.pdf) computed in $W$. For every game belonging to $N^W$ on a nonempty set, the winner has an ordinary strategy in $W$. Inside $N^W$ the winner has instructions that can ask a referee to make choices and that win for every sequence of legal answers. This addresses [Taranovsky’s question](https://mathoverflow.net/questions/480783/a-version-of-determinacy-for-all-sets).
+## Where to start
 
-## Reading the proof
+The main theorem is on page 4. Sections 2–8 develop the comparison theory, §§9–19 construct and identify the models, and §§20–21 study the exterior measures and apply the construction. Sections 22–23 describe the scope of formal verification, authorship and sources.
 
-- **§§1–4** explain why a strategy for the image game can be useless on the original alphabet. The proof pulls back two trees that decide complementary outcomes, even for new plays.
-- **§§5–10** construct the model, transfer the games, then identify the canonical inner model. The identification comes after determinacy.
-- **§§13–14** state the formal hypotheses and credit the sources. The [Lean conclusion](lean/UniversalDet/Statement.lean) and the [theorem supplying it](lean/Foundations/Solovay.lean) are short. The latter takes two external inputs. Identifying the specified canonical model requires further hypotheses.
+The [joint proof](lean/VerificationMaster/Result.lean) uses the same pair of models throughout. The [combined proof](lean/GoldIntegration/Paper.lean) adds both clauses of Corollary 5.4, including [Goldberg’s comparison theorem for all ordinal domains](lean/Goldberg/AllOrdinals.lean) under the stated relative hypotheses. The [index](verification/endpoints.tsv) links the main declarations to source lines, dependency counts and export cases.
+
+Lean 4.36.0, Doppio and Nanoda checked the exported proofs. The release includes the [Lean sources](lean/), [independent statement checks](checks/), [replay inputs](verification/) and [recorded results](evidence/clean-logs/). Run `python3 -B verify.py` for a local integrity check. [BUILDING.md](BUILDING.md) gives the separate commands for a fresh proof replay.
 
 ## Authorship and reuse
 
-Serafim Batzoglou directed the investigation. OpenAI Codex + GPT 6.3 Astra developed all proofs and wrote the entire manuscript. The work with Codex included the Lean formalization.
-
-The paper and documentation are available under CC BY 4.0 and the code under Apache 2.0. See [licenses and attribution](LICENSE.md) and [citation metadata](CITATION.cff).
+Serafim Batzoglou directed the investigation. OpenAI Codex, including GPT 6.3 Astra, developed the proofs, prepared the manuscript and produced the Lean formalization. The paper and documentation use CC BY 4.0. The code uses Apache 2.0. See [licenses and attribution](LICENSE.md) and [citation metadata](CITATION.cff).
