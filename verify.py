@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the v2 release against the pinned proof archives, without rebuilding Lean."""
+"""Check the v3 release against the pinned proof archives, without rebuilding Lean."""
 from pathlib import Path, PurePosixPath
 import argparse
 import csv
@@ -11,6 +11,13 @@ import tarfile
 ROOT = Path(__file__).resolve().parent
 V = ROOT / 'verification'
 LOGS = ROOT / 'evidence'
+NEW = LOGS / 'v3'
+V3_SOURCES = '106a2c6ed24ad4d58595e85991d45403b3b57af8d0e35719351018b12dd2b17c'
+V3_RECORDS = '511e84d3602d8d9d93ee69a37b1de89573eb31986d68bd27b4fb3ac88779852d'
+COROLLARY_SOURCE = '5fd8a653eae2fe71063ba46a587eb13ce3261b3acda836909ba42d5dc20d6316'
+COROLLARY_RECORDS = 'fd84d670cbae8567c74248578da143a75e8603790feb5e6c934d4e4c6392b8d9'
+TEX_SOURCES = '56fbe832a1a13cf7d747bebc6a767b7a65cf28a92966687c4b5e4174b74b65d4'
+PDF = 'c8fbaa80b1cd0e2b308d23439f15b1c812801891e92f4c7844ae4ac188b24ef9'
 CORE = 'ba75643f96a709d88d08e6917b955b1c4ae789a6ca6e500b675fea6c6360f3ef'
 FULL = 'fd609d50bd23beb43c667c243f368baf5334e0bf2450f0fed4b2fd7e7a5f5f6d'
 
@@ -71,10 +78,11 @@ def sources(base, ext):
             if rest.startswith(('Goldberg/', 'GoldIntegration/')):
                 folder = 'lean'
             add(f'{folder}/{rest}', raw)
+    additions(files)
     actual = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes())
               for d in ['lean', 'checks'] for p in (ROOT / d).rglob('*.lean')}
-    require(len(files) == 2372 and actual == files, 'Lean tree differs from the exported sources')
-    print('Exact source match for 2,342 production files and 30 separate checks.')
+    require(len(files) == 3421 and actual == files, 'Lean tree differs from the exported sources')
+    print('Exact source match for 3,390 production files and 31 separate checks.')
 
 
 def read(path):
@@ -111,23 +119,124 @@ def records():
         require(stats['axiom_mask'] == 7 and stats['axiom'] == 3 and
                 result['summary']['audit_vs_package'] == result['summary']['uncached_vs_audit'] == 0
                 and (case / 'report.txt').read_text().rstrip().endswith('MATCH'), name)
-        native = (case / 'native.txt').read_text()
-        guest = (case / 'guest.txt').read_text().splitlines()
-        require(guest[-1] == 'GUEST COMPLETE', name)
-        for stream, digest in hashes.items():
-            bad = int(stream == 'negative.ndjson')
-            verdict = 'rejects' if bad else 'accepts'
-            require(f'{stream} {digest} {bad} Lean default kernel {verdict}' in native, name)
-            require(f'{digest}  /proofs/{stream}' in guest, name)
-            trials = [x.split()[2:4] for x in guest if x.startswith(f'TRIAL /proofs/{stream} ')]
-            require(trials == [[str(i), str(bad)] for i in (1, 2, 3)], (name, 'guest'))
-            n = read(case / (stream + '.nanoda.json'))
-            require(n['sha256'] == digest and n['code'] == (101 if bad else 0), (name, 'Nanoda'))
-            require('self.def_eq' in n['stderr'] if bad else 'with no errors' in n['stdout'], name)
+        kernel_records(case, hashes)
         if name in {'paper', 'positive'}:
             controls = read(case / 'substitutions.json')
             require(len(controls['rejected']) == 6 and 'duplicate' in controls['duplicate'], name)
     print('Matched nine proof and corruption pairs for Lean, Doppio and Nanoda.')
+
+
+
+def pinned_ledger(path, pin, base):
+    raw = path.read_bytes()
+    require(sha(raw) == pin, path)
+    table = ledger(raw)
+    for k, h in table.items():
+        p = base / k
+        require(p.resolve() == p and p.is_relative_to(base) and sha(p.read_bytes()) == h, k)
+    return table
+
+
+def additions(files):
+    require(len(files) == 2372, 'original source inventory')
+    extra = pinned_ledger(V / 'v3-sources.sha256', V3_SOURCES, ROOT)
+    require(len(extra) == 1048 and not (files.keys() & extra.keys()), 'v3 source inventory')
+    library = ledger((NEW / 'continuum-sources.sha256').read_bytes())
+    require(len(library) == 887, 'library inventory')
+    expected = {'lean/' + k: h for k, h in library.items() if 'lean/' + k in extra}
+    require(len(expected) == 863, 'imported library modules')
+    for folder, count in [(NEW / 'v3a', 158), (NEW / 'v3b', 21), (NEW, 6)]:
+        entries = ledger((folder / 'local-sources.sha256').read_bytes())
+        require(len(entries) == count, folder)
+        expected.update({'lean/' + k: h for k, h in entries.items()})
+    require(expected == extra, 'v3 source correspondence')
+    modules = {'lean/' + mod.replace('.', '/') + '.lean'
+               for folder in (NEW / 'v3a', NEW / 'v3b', NEW)
+               for mod in read(folder / 'coverage.json')['modules']}
+    require(modules - files.keys() == extra.keys(), 'v3 imported module coverage')
+    files.update(extra)
+    files['checks/v3/Corollary243.lean'] = COROLLARY_SOURCE
+
+
+def kernel_records(case, hashes):
+    name = case.relative_to(LOGS)
+    native = (case / 'native.txt').read_text()
+    guest = (case / 'guest.txt').read_text().splitlines()
+    require(guest[-1] == 'GUEST COMPLETE', name)
+    require(set(hashes) == {'proof.ndjson', 'negative.ndjson'} and
+            len(set(hashes.values())) == 2, name)
+    for stream, digest in hashes.items():
+        bad = int(stream == 'negative.ndjson')
+        verdict = 'rejects' if bad else 'accepts'
+        require(f'{stream} {digest} {bad} Lean default kernel {verdict}' in native, name)
+        require(f'{digest}  /proofs/{stream}' in guest, name)
+        trials = [x.split()[2:4] for x in guest if x.startswith(f'TRIAL /proofs/{stream} ')]
+        require(trials == [[str(i), str(bad)] for i in (1, 2, 3)], (name, 'guest'))
+        n = read(case / (stream + '.nanoda.json'))
+        require(n['sha256'] == digest and n['code'] == (101 if bad else 0), (name, 'Nanoda'))
+        require('self.def_eq' in n['stderr'] if bad else 'with no errors' in n['stdout'], name)
+
+
+def v3_case(case, roots, result):
+    stats = result['report']
+    summary = result['summary']
+    require((case / 'roots.txt').read_text().splitlines() == roots, case)
+    require(len(roots) == len(set(roots)) == stats['roots'] > 0, case)
+    require(stats['axiom'] == 3 and stats['axiom_mask'] == 7
+            and summary['uncached_vs_audit'] == summary['audit_vs_package'] == 0, case)
+    lines = (case / 'report.txt').read_text().splitlines()
+    require(lines[-1] == 'MATCH' and all(f'{k} {v}' in lines for k, v in stats.items()), case)
+    with (case / 'live/roots.tsv').open() as f:
+        rows = list(csv.DictReader(f, delimiter='\t'))
+    require([r['name'] for r in rows] == roots and
+            all(r['uncached'] == r['audit'] == r['package'] for r in rows), case)
+    kernel_records(case, result['hashes'])
+
+
+def v3_records():
+    files = pinned_ledger(NEW / 'MANIFEST.sha256', V3_RECORDS, NEW)
+    require(len(files) == 241, 'v3 evidence inventory')
+    for folder, size in [(NEW / 'v3a', 8), (NEW / 'v3b', 4), (NEW, 2)]:
+        selections = read(folder / 'cases.json')
+        validation = read(folder / 'validation.json')
+        coverage = read(folder / 'coverage.json')
+        require(len(selections) == size and selections.keys() == validation.keys(), folder)
+        for name, roots in selections.items():
+            case = folder / name
+            ident = read(case / 'identity.json')
+            result = read(case / 'acceptance.json')
+            require(result == validation[name] and result['hashes'] == ident['hashes'], case)
+            require(ident['root'] == roots[0] and ident['total'] == len(roots), case)
+            require(ident['selection'] == sha((case / 'roots.txt').read_bytes()) and
+                    ident['coverage'] == sha((folder / 'coverage.json').read_bytes()), case)
+            require(result['membership']['records'] == result['report']['records'] and
+                    result['membership']['reached'] == result['report']['audit_reachable'], case)
+            for root in roots:
+                require(set(coverage['axioms'][root]) <= {'propext', 'Classical.choice', 'Quot.sound'}, root)
+            v3_case(case, roots, result)
+        controls = read(folder / 'paper/substitutions.json')
+        require(len(controls['rejected']) == 6 and 'duplicate' in controls['duplicate'], folder)
+    root = 'V3Becker.with_opening'
+    require(selections['paper'] == [root] and coverage['visited'][root] == [1, 33771], root)
+    route = set(coverage['reach'][root])
+    require({'VerificationMaster.result', 'V3Main.combined', 'V3Main.strict_on_pair',
+             'V3Becker.Blocks.abstract_positive'} <= route, 'joint theorem on original witnesses')
+    require(not route.intersection({'V3Transfer.BeckerLowerBound', 'V3Transfer.invariant_from_becker'}),
+            'external lower-bound dependency')
+    require(validation['paper']['hashes'] == validation['aggregate']['hashes'], 'final export identity')
+    print('Matched the 14 v3 selections, live checks and three-kernel verdicts.')
+    case = LOGS / 'corollary243'
+    pinned_ledger(case / 'MANIFEST.sha256', COROLLARY_RECORDS, case)
+    cor = read(case / 'acceptance.json')
+    require(cor['source'] == COROLLARY_SOURCE and cor['target'] == 'F5Check.corollary243', case)
+    v3_case(case, [cor['target']], cor)
+    print('Matched the separate three-kernel proof and corruption for Corollary 24.3.')
+
+
+def paper():
+    files = pinned_ledger(V / 'paper.sha256', TEX_SOURCES, ROOT)
+    require(len(files) == 22 and sha((ROOT / 'paper/determinacy.pdf').read_bytes()) == PDF, 'paper')
+    print('Matched the manuscript sources and the 101-page PDF.')
 
 
 def main():
@@ -141,6 +250,8 @@ def main():
     base = unpack(core['sources.tar.gz'], 'SHA256SUMS')
     sources(base, ext)
     records()
+    paper()
+    v3_records()
     if args.unpack:
         args.unpack.mkdir(parents=True, exist_ok=False)
         for label, files in [('core', core), ('full', ext)]:

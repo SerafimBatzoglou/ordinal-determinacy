@@ -1,78 +1,166 @@
 \begin{abstract}
-Assuming a \VP\ cardinal, we construct a countable transitive
-model \(W\) of \(\ZFC\) and study its canonical inner model
-\(D=N^W\) in the sense of the Berkeley Inner Model Theory
-Group~\cite[Definition~2.2]{BIMT}. The two models agree on all
-countable sequences of ordinals but differ sharply in how
-measures compare.
-In \(W\), a game of length \(\omega\) on a nonzero ordinal is
-determined whenever its payoff is definable over \(W\) from
-finitely many ordinals and a countable sequence of ordinals in \(W\). In \(D\) we prove
-Taranovsky's axiom~\cite{DetCon,Tar}. For every nonempty set
-of moves and every payoff, one player can win the length-\(\omega\)
-game with the aid of a referee who makes arbitrary choices.
-Using the Berkeley group's transfer results~\cite[3.7, 3.9]{BIMT},
-we show that \(D\), like \(W\), has unboundedly many extendible
-cardinals.
+Can full choice coexist with determinacy for ordinal-definable games on every ordinal?
+Assuming a \VP\ cardinal, we construct a transitive model \(W\) of
+\(\ZFC\) in which every length-\(\omega\) game on a nonzero ordinal
+is determined if its payoff is definable from ordinals and a countable
+sequence of ordinals. The canonical inner model \(D=N^W\) of the
+Berkeley Inner Model Theory Group~\cite{BIMT} satisfies dependent
+choice and Taranovsky's axiom~\cite{Tar}. In \(D\), for every game
+of this length on any nonempty set, one player wins with a referee
+who may answer requests arbitrarily. This answers Taranovsky's
+consistency question relative to the stated hypothesis.
 
-The Ultrapower Axiom on ordinals, in Goldberg's formulation
-without choice~\cite[\S3]{Gold}, holds in \(D\) and fails in \(W\).
-In fact, over \(\ZF\) with dependent choice we derive it from
-Taranovsky's axiom alone. The restriction to ordinals is essential.
-In \(D\) we construct a definable proper class of measures on
-countable subsets of ordinals which project coherently to one another, yet
-no two admit an internal comparison.
+In \(\ZF+\DC\) we show that Taranovsky's axiom implies the
+Ultrapower Axiom on ordinals. In \(D\) any two countably complete
+ultrafilters on the same ordinal admit an internal comparison.
+On spaces of countable subsets of ordinals, two measures can fail
+to compare even when one projects to the other. In \(W\) comparison fails at
+every measurable \(\kappa\). Each normal measure belongs to a family
+of at least \(2^\kappa\) pairwise incomparable normal measures with
+the same restriction to \(D\) and the same Mitchell rank in \(W\).
 
-At each measurable \(\kappa\) of \(W\), every normal measure \(U\)
-has a normal trace in \(D\). At least \(2^\kappa\) pairwise
-incomparable normal measures in \(W\) share both the trace of
-\(U\) and its Mitchell rank in \(W\). In Lean~4 we formalized the joint
-theorem for one pair of transitive set models. We also formalized
-Goldberg's comparison theorem for all ordinal domains in \(L(\mathbb R)\),
-assuming ambient \(\ZFC\) and determinacy in \(L(\mathbb R)\).
-Lean's kernel, Doppio and Nanoda checked both exported proofs.
+Set forcing over a \(\ZFC\) ground that adds a countable sequence
+of ordinals produces undetermined ordinal-definable games on every
+sufficiently large regular cardinal. Over any countable transitive
+model of \(\ZFC\) with unboundedly many extendibles we force the
+continuum hypothesis while preserving the canonical model, ordinal-definable
+payoffs on old sets of moves, the outcome of every old game and every
+Mitchell order on normal measures. We construct a forcing-invariant
+inner model \(I\) of \(\ZFC\)
+contained in \(D\) and strictly contained in the generic \(\HOD\) of \(W\).
+Every uncountable regular cardinal of \(W\) is Ramsey in \(I\).
+
+Lean, Doppio and Nanoda checked the formal proofs of the joint
+theorem for \(D,W\) and the main conclusions of Part~VIII
+(\S\S\hyperref[vthreeproofs]{\ref*{vthreeinvariant}}--\ref{scope}).
 \end{abstract}
 
 \section{Introduction}\label{intro}
 
-Two universes of sets can agree on every possible play of an
-infinite game and still disagree on which games exist. A
-\emph{play} is a sequence of moves. A \emph{payoff} is a set of
-such sequences. Passing from one universe to the other can add
-sets of sequences without adding a single sequence. It can also
-add strategies, which prescribe a move after each finite history.
+Two players take turns writing bits, forever. A set of infinite
+binary sequences specifies which plays the first player wins.
+The game is \emph{determined} if one player has a winning strategy.
+Can two universes agree on all possible plays and strategies, yet
+disagree on whether every such game is determined?
 
-The same distinction arises for measures. Throughout the paper a
-\emph{measure} on \(I\) is a countably complete ultrafilter on
-\(I\). Equivalently, it is a countably additive probability measure
-on all subsets of \(I\) taking only the values zero and one. We
-identify it with the collection of sets of measure one. When we
-pass to a universe with more subsets of \(I\), the original measure
-leaves some questions unanswered. How many extensions can it have,
-and how are they related?
+They can. Our inner universe \(D\) contains every real of the
+outer universe \(W\). A binary play is a real, and a real can
+code a strategy by listing its replies to all finite histories.
+For every binary payoff in \(D\) we find a winning strategy in
+\(W\). Its code is already in \(D\), where it wins against the
+same plays.
 
-The comparison problem has a probabilistic interpretation. Can
-we realize two given measures as the marginals of a joint
-measure for which conditioning is possible in both directions?
-The conditionals must be countably complete measures, and the
-two ways of computing a probability must agree on \emph{every}
-subset of the product. We prove that this test captures the
-set-theoretic notion of internal comparison of ultrapowers,
-extending an equivalence of Goldberg~\cite[Proposition~3.3]{Gold}.
+What changes in \(W\) is which \emph{sets} of plays are available.
+Among the additional payoffs is one that defeats every strategy
+of either player. No such payoff is definable from ordinals alone.
+This last assertion holds even when the players replace bits by
+moves below any fixed nonzero ordinal.
 
-Our larger universe \(W\) satisfies the axiom of choice. The smaller one,
-\(D\), is the canonical inner model of \(W\) defined by the Berkeley Inner
-Model Theory Group~\cite[Definition~2.2 and Proposition~2.4]{BIMT}.
-It contains every ordinal of \(W\) and every countable sequence in
-\(W\) of its own elements. In \(D\), a game principle for \emph{every}
-set of moves gives a wellordering of the normal measures on each
-cardinal. We explain how the strategies yield this order and how
-forcing to restore choice produces in \(W\) many mutually incomparable
-extensions of a single measure, even of the same rank.
+\phead{The consistency question}
+Taranovsky~\cite{Tar} asked whether a form of determinacy for
+\emph{all} sets of moves and \emph{all} payoffs is consistent with
+dependent choice. At each turn a player may ask a referee for an
+element of a specified nonempty set. The player's instructions
+must work for every answer. We answer this question by constructing the inner universe.
+In the outer universe we obtain the length-\(\omega\) case of
+Taranovsky's proposal for definable games of countable length.
 
-We write \(\ZF\) for Zermelo--Fraenkel set theory and \(\ZFC\) for
-\(\ZF\) with choice. Terms such as \emph{countable} and \emph{all subsets}
-are relative to the model under discussion.
+\phead{Why measures enter the picture}
+Take two zero-one probability measures defined on all subsets of
+their respective spaces. Can we realize them as marginals of a
+joint measure on \emph{all} subsets of the product, with conditional
+measures of the same kind in both directions? This is a precise
+test for comparing ultrapowers. In \(D\) we use the referee to
+construct such a joint measure for any two measures on the same
+ordinal. The implication from the game axiom to comparison requires
+no large cardinal assumption.
+
+\clearpage
+\noindent{\large\bfseries\color{ink}The two universes of the \hyperlink{pairmain.2}{main theorem}}\par
+\medskip
+We write \(\ZF\) for Zermelo--Fraenkel set theory, \(\DC\) for
+dependent choice and \(\ZFC\) for \(\ZF\) with full choice. The
+Berkeley Inner Model Theory Group~\cite[Definition~2.2]{BIMT}
+defines a canonical inner model \(N^V\) of a universe \(V\).
+Our construction realizes the following properties together for
+\emph{one} pair \(D=N^W\subseteq W\). Countability and power sets
+are computed in the model under discussion.
+
+\medskip
+\begingroup
+\small
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.24}
+\newcommand{\twocol}[1]{\multicolumn{2}{@{}>{\raggedright\arraybackslash}p{.764\linewidth}@{}}{#1}}
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.21\linewidth}@{\hspace{.026\linewidth}}>{\raggedright\arraybackslash}p{.366\linewidth}@{\hspace{.027\linewidth}}>{\raggedright\arraybackslash}p{.371\linewidth}@{}}
+\toprule
+\textbf{Feature} & \textbf{Inner model \(D=N^W\)} & \textbf{Outer model \(W\)}\\
+\midrule
+Axioms & \(\ZF+\DC\), full choice fails & \(\ZFC\)\\[3pt]
+Common objects & \twocol{The same ordinals, reals, countable sequences of ordinals and ordinary strategies for binary games.}\\[3pt]
+Large cardinals & \twocol{Each model has a proper class of extendible cardinals.}\\[3pt]
+Size of the continuum & The reals cannot be wellordered. & The continuum hypothesis holds in this construction (\sect{vthreesplit}).\\[3pt]
+Binary games & For every payoff one player wins by an ordinary strategy. & Some payoffs are undetermined. All ordinal-definable payoffs are determined.\\[3pt]
+A game in \(D\) on any nonempty set & One player wins with a referee. & The same player has an ordinary winning strategy.\\[3pt]
+Games on ordinals & \twocol{If the payoff is definable over \(W\) from ordinals and a countable sequence of ordinals, it belongs to \(D\) and one player has an ordinary winning strategy in \(W\).}\\[3pt]
+Ultrapower Axiom on ordinals & Holds on every ordinal. & Fails at every measurable cardinal.\\[3pt]
+Normal measures at a measurable \(\kappa\) of \(W\) & Restricting to subsets in \(D\) gives a normal measure in \(D\). There the Mitchell order wellorders all normal measures on \(\kappa\). & At least \(2^\kappa\) incomparable measures realize each attained pair of restriction and Mitchell rank in \(W\).\\
+\bottomrule
+\end{tabular}\par
+\endgroup
+
+\phead{Where comparison fails}
+A \emph{measure} on \(I\) here is a countably complete ultrafilter,
+equivalently a countably additive probability measure on all subsets
+of \(I\) taking just the values zero and one. Identify it with the
+collection of sets of measure one. In \(D\) any two measures on
+an ordinal can be compared. Two changes can destroy this conclusion.
+
+\emph{Keep the ordinal and pass to \(W\).} Fix a normal measure on
+\(\kappa\) in \(W\). Knowing its answer on \emph{every} subset in
+\(D\), even together with its Mitchell rank in \(W\), still leaves
+at least \(2^\kappa\) mutually incomparable possibilities.
+
+\emph{Stay in \(D\) and change the domain of the measures.}
+The countable subsets of an uncountable ordinal include all subsets
+of \(\omega\), hence a copy of the reals. Since the reals cannot be
+wellordered in \(D\), we cannot relabel this space by an ordinal.
+On such spaces we derive from Taranovsky's axiom a definable proper class of
+measures, each projecting to all its predecessors, with no two
+admitting an internal comparison.
+
+\phead{Changing the size of the continuum}
+Any set forcing over \(W\) that adds a countable sequence of ordinals
+produces an undetermined ordinal-definable game on an ordinal
+(\sect{vthreeground}).
+\begingroup\small
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{r@{\quad}ccccc}
+ \text{Outer model} & W & \xrightarrow{\ \text{add Cohen reals}\ } & B
+   & \xrightarrow{\ \text{add no reals}\ } & C\\
+ \text{Size of the continuum} & \aleph_1 && \aleph_2 && \aleph_1\\
+ \text{Canonical inner model} & D && J && J\\[2pt]
+ \text{Referee determinacy in the inner model} & \text{Yes} && \text{Yes} && \text{Yes}\\
+ \text{Ordinal-definable determinacy on all ordinals in the outer model}
+   & \text{Yes} && \text{No} && \text{No}
+\end{array}
+\]
+\endgroup
+The first step changes the canonical model. The second adds an
+enumeration of the same reals by \(\omega_1\), preserving \(J\)
+and the outcome of every game in \(B\). For a normal measure on
+\(\kappa\) in \(W\), even fixing its rank in \(W\), its restriction
+to \(D\) and its extension's restriction to \(J\) leaves at least
+\(2^\kappa\) possibilities (\cor{vthreeincomparable}).
+
+The models \(B,C\) share an undetermined ordinal-definable game.
+Can two such models of \(\ZFC\) with the same reals and canonical
+inner model have different continuum sizes while both satisfy
+ordinal-definable determinacy on every ordinal? This remains open. One countable
+transitive model with continuum \(\aleph_2\) and the five conclusions
+of the \hyperlink{pairmain.2}{main theorem} would suffice
+(\sect{vthreeroute}).
 
 \clearpage
 \subsection{Determinacy in the two models}\label{twoworlds}
@@ -302,26 +390,25 @@ members admit an internal comparison in \(W\).
 
 \subsection{Two ways in which comparison fails}
 
-Fix a measurable cardinal \(\kappa\) of \(W\) and one of its
-normal measures \(U\). The trace \(T\) witnesses that \(\kappa\)
-is measurable in \(D\). In that model \(T\) compares with every
-measure on \(\kappa\). There are two ways to lose comparison
-starting from this example.
+Fix a measurable cardinal \(\kappa\) in \(W\) and a normal measure \(U\) on it.
+Its trace \(T\) witnesses measurability in \(D\) and compares there
+with every measure on \(\kappa\).
 
 \emph{Change the support, keeping the universe fixed.}
-By relabeling, ordinal comparison covers all wellorderable
-supports in \(D\) (\cor{crossordinal}). This argument cannot
-apply to \(\ct\kappa\). It contains \(\pow(\omega)\), a copy
-of the reals, which cannot be wellordered in \(D\) (see the
-proof of \lem{capturepoint}). For every cardinal
-\(\tau>\kappa\) in \(D\), the map
+Relabeling extends ordinal comparison to all wellorderable
+supports in \(D\) (\cor{crossordinal}). We cannot relabel \(\ct\kappa\)
+this way since it contains \(\pow(\omega)\) (see the proof of
+\lem{capturepoint}). For every cardinal \(\tau>\kappa\) in \(D\), the map
 \[
- \ct\tau\ \longrightarrow\ \ct\kappa,\qquad s\longmapsto s\cap\kappa
+ \ct\tau\ \longrightarrow\ \ct\kappa,\qquad t\longmapsto t\cap\kappa
 \]
-projects \(\quasi_\tau\) to \(\quasi_\kappa\), yet the two measures
-admit no internal comparison (\thm{bare}(i)). Already at the next
-cardinal, averaging conditional measures on these fibers cannot
-recover \(\quasi_\tau\).
+projects \(\quasi_\tau\) to \(\quasi_\kappa\). Draw \(t\) with law
+\(\quasi_\tau\) and set \(s=t\cap\kappa\). Could a different joint law
+with the same marginals admit conditioning in both directions?
+By \thm{disintegration} it too would satisfy \(s=t\cap\kappa\)
+almost surely and hence be the same law. Yet conditioning \(t\)
+on \(s\) fails already at the next cardinal, ruling out internal
+comparison (\thm{bare}(i)).
 
 \emph{Change the universe, keeping the support fixed.}
 In \(W\) ask how to extend \(T\) from \(\pow(\kappa)^D\) to
@@ -394,10 +481,11 @@ the strategies used below. Any existential assertion true in
 the rank with parameters from \(M\) has a witness in \(M\).
 We seek points \(a,b\) giving the correct answers for \(U,V\)
 on \(s=M\cap\pow(\delta)\). Their minimality will follow later
-(\thm{ket}). For each relation \(E\subseteq\delta\times\delta\)
-in \(M\) we want \(E_a\in Q_a\) exactly when \(b\in E_a\).
-But \(a\) may lie outside \(M\), so the row \(E_a\) may be
-missing from the list.
+(\thm{ket}). If the row family belongs to \(M\), then for each
+relation \(E\subseteq\delta\times\delta\) in \(M\) the set
+\(\{i:E_i\in Q_i\}\) is on the list. It belongs to \(U\) exactly
+when \(E_a\in Q_a\). We want this to mean \(b\in E_a\), but
+\(a\) may lie outside \(M\), so \(E_a\) may be missing from the list.
 
 The game of growing tuples (Lemmas~\ref{tuples} and~\ref{control})
 gives \(a\) and an elementary substructure \(B_a\) containing
@@ -659,15 +747,15 @@ projections. Part~III gives the general criterion for canonical
 measures and computes it for words and for several classes of
 ordinals.
 
-For a first reading of the construction, take the restoration
-assertions of \thm{restore} as given. In Part~IV we first prove
-the exterior game theorem (\thm{external}(i)--(ii)). The moving
-index then gives ordinary winning strategies in \(W\)
-(\prop{diaggames}). Continue with Part~VI, where the forcing
-names give referee strategies in \(D\) (\prop{weakdiag}) and
-the club tests give \(D=N^W\) (\sect{fixed}). Part~VII proves
-the multiplicity of exterior measures and completes the main
-theorem. Part~V supplies the deferred proof of \thm{restore}.
+On a first reading, assume the restoration theorem (\thm{restore}). In Part~IV the
+exterior game theorem (\thm{external}(i)--(ii)) and the moving
+index give ordinary strategies in \(W\) (\prop{diaggames}).
+In Part~VI forcing names give referee strategies in \(D\)
+(\prop{weakdiag}) and club tests give \(D=N^W\) (\sect{fixed}).
+Part~VII proves multiplicity in \(W\) and completes the main
+theorem. Return to Part~V, the proof of \thm{restore}, for the
+two restorations used in \sect{fixed}.1 (\S\S\ref{lift}--\ref{comparison})
+and the iteration used in \sect{outside}.2 (\S\S\ref{step}--\ref{iteration}).
 
 Two further results can be read separately. In \sect{consequences}
 we study continuous reducibility of payoffs from \(D\) in \(W\),
@@ -675,6 +763,23 @@ as suggested by Taranovsky~\cite{Tar}. There is no infinite strict
 descent, although a single binary payoff has a proper class of
 degrees below it. Section~\ref{homog} proves the homogeneity
 assertion of \thm{external} in its general background.
+Part~VIII asks what happens to plays, winners and definable
+payoffs under further forcing. Section~\ref{vthreeground}
+explains the cost of adding a play. Section~\ref{vthreecompanion}
+changes the size of the continuum while preserving the outcome
+of each old game. Section~\ref{vthreeinvariant} locates the
+undetermined payoff outside the new canonical model.
+
+Two consequences concern smaller universes. In \(\ZFC\),
+ordinal-definable integer determinacy gives the first two instances
+of the generalized continuum hypothesis in \(\HOD(x)\) for all
+reals \(x\) computing a suitable fixed real. Assuming ordinal-definable
+determinacy on an infinite ordinal \(\nu\), we can prescribe the
+even entries of \(y\in\nu^\omega\) and obtain both equalities
+and ordinal-definable integer determinacy in \(\HOD(y)\)
+(\thm{vthreeletters}). For the parameter-free intersection \(I\) of
+\sect{vthreeinvariant}, every uncountable regular cardinal \(\chi\)
+of \(W\) is Ramsey in \(I\) and \(V_\chi^I\prec I\).
 
 \medskip
 \begingroup\small
@@ -706,7 +811,7 @@ and \sect{return}).\\
 \end{tabular}\par
 \endgroup
 
-\bigskip
+\medskip
 \noindent\textbf{Sections of the paper}\par
 \begingroup\small
 \begin{center}
@@ -723,10 +828,10 @@ and \sect{return}).\\
 \guideentry{trees}{Trees for canonical games}
 \guideentry{descent}{The decreasing sequence}
 \guideentry{step}{Dependent choice}
-\end{minipage}\hfill
-\begin{minipage}[t]{.485\linewidth}
 \guideentry{iteration}{The forcing iteration}
 \guideentry{lift}{Elementary ranks and extendibles}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}
 \guideentry{comparison}{Comparing two restorations}
 \guideentry{referee}{Referee strategies and clubs}
 \guideentry{fixed}{Identifying the canonical model}
@@ -735,6 +840,9 @@ and \sect{return}).\\
 \smallskip
 \guideentry{outside}{Exterior antichains}
 \guideentry{return}{The proof of the main theorem}
+\guideentry{vthreeground}{Grounds and definable games}
+\guideentry{vthreecompanion}{Changing the continuum}
+\guideentry{vthreeinvariant}{An invariant inner model}
 \guideentry{scope}{Formal verification}
 \guideentry{provenance}{Attribution and sources}
 \end{minipage}
